@@ -1,0 +1,33 @@
+---
+import Logo from './Logo.astro';
+import { LINKS } from '../config';
+import { langPrefix, type Dict, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { lang, t } = Astro.props;
+const prefix = langPrefix(lang);
+---
+
+<section class="relative overflow-hidden">
+  <div class="mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-20 text-center sm:py-28">
+    <Logo class="h-28 w-auto sm:h-36" />
+    <div class="max-w-3xl">
+      <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+        {t.hero.title}
+      </h1>
+      <p class="mt-6 text-lg text-ink-muted text-pretty">
+        {t.hero.subtitle}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href={`${prefix}/#szkola`} class="btn btn-primary">{t.hero.ctaSchool}</a>
+      <a href={LINKS.lms} class="btn btn-outline">{t.hero.ctaLms}</a>
+      <a href={LINKS.discord} target="_blank" rel="noopener" class="btn btn-outline">
+        {t.hero.ctaDiscord}
+      </a>
+    </div>
+  </div>
+</section>

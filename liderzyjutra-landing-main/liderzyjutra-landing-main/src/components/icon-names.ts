@@ -1,0 +1,22 @@
+/** Names in the project icon set. See Icon.astro for the drawings. */
+export type IconName =
+  | 'school'
+  | 'student'
+  | 'parents'
+  | 'lms'
+  | 'mind'
+  | 'gift'
+  | 'clock'
+  | 'calendar'
+  | 'mic'
+  | 'mail'
+  | 'phone'
+  | 'pin'
+  | 'arrow-right'
+  | 'check'
+  | 'sun'
+  | 'moon'
+  | 'discord'
+  | 'youtube'
+  | 'facebook'
+  | 'linkedin';

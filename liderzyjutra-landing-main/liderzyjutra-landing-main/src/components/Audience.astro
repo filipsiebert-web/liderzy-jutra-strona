@@ -1,0 +1,139 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icon-names';
+import { langPrefix, type Dict, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { lang, t } = Astro.props;
+const prefix = langPrefix(lang);
+
+const groups: { icon: IconName; title: string; text: string; cta: string; href: string }[] = [
+  {
+    icon: 'school',
+    title: t.audience.teachersTitle,
+    text: t.audience.teachersText,
+    cta: t.audience.teachersCta,
+    href: `${prefix}/#szkola`,
+  },
+  {
+    icon: 'student',
+    title: t.audience.studentsTitle,
+    text: t.audience.studentsText,
+    cta: t.audience.studentsCta,
+    href: `${prefix}/#uczen`,
+  },
+  {
+    icon: 'parents',
+    title: t.audience.parentsTitle,
+    text: t.audience.parentsText,
+    cta: t.audience.parentsCta,
+    href: `${prefix}/#rodzice`,
+  },
+];
+---
+
+<!--
+  The self-identification fork. Each panel is a single link rather than a
+  card wrapping a button, so the whole doorway is the target.
+-->
+<section class="mx-auto max-w-6xl px-4 pb-24">
+  <div class="grid gap-4 md:grid-cols-3 md:gap-5">
+    {
+      groups.map((g) => (
+        <a href={g.href} class="door panel group relative flex flex-col overflow-hidden p-7 sm:p-8">
+          <span class="door-edge" aria-hidden="true" />
+
+          <span class="door-tile">
+            <Icon name={g.icon} class="h-6 w-6" />
+          </span>
+
+          <h2 class="door-title mt-7 text-xl font-bold tracking-tight text-balance">{g.title}</h2>
+          <p class="mt-2.5 grow text-[0.95rem] leading-relaxed text-ink-muted">{g.text}</p>
+
+          <span class="door-cta mt-8 flex items-center gap-2 text-sm font-bold text-accent-ink">
+            <span>{g.cta}</span>
+            <Icon name="arrow-right" class="door-arrow h-4 w-4 shrink-0" strokeWidth={2.25} />
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .door {
+    min-height: 17rem;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1),
+      box-shadow 0.35s cubic-bezier(0.2, 0.9, 0.25, 1),
+      border-color 0.35s ease;
+  }
+
+  /* The accent rule wipes across the top edge — one moment, three parts. */
+  .door-edge {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .door-tile {
+    display: inline-flex;
+    height: 3rem;
+    width: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .door-arrow {
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .door:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--surface-shadow-lift);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-line));
+  }
+  .door:hover .door-edge {
+    transform: scaleX(1);
+  }
+  .door:hover .door-tile {
+    background: var(--accent);
+    color: #fff;
+    transform: scale(1.06) rotate(-3deg);
+  }
+  .door:hover .door-arrow {
+    transform: translateX(5px);
+  }
+
+  .door:active {
+    transform: translateY(-1px);
+    transition-duration: 0.08s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door,
+    .door-edge,
+    .door-tile,
+    .door-arrow {
+      transition-duration: 0.01ms;
+    }
+    .door:hover,
+    .door:hover .door-tile {
+      transform: none;
+    }
+  }
+</style>

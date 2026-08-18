@@ -1,0 +1,73 @@
+---
+import LogoMark from './LogoMark.astro';
+import { LINKS } from '../config';
+import type { Dict, Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { t } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-card/60">
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-10 text-center sm:flex-row sm:justify-between sm:text-left"
+  >
+    <div class="flex items-center gap-3">
+      <LogoMark class="h-8 w-auto" />
+      <div>
+        <p class="font-bold">Liderzy Jutra</p>
+        <p class="text-sm text-ink-muted">{t.footer.tagline}</p>
+      </div>
+    </div>
+    <div class="text-sm text-ink-muted">
+      <p>
+        <a href={`mailto:${LINKS.email}`} class="hover:text-accent-ink">
+          {LINKS.email}
+        </a>
+        · {LINKS.phone}
+      </p>
+      <p class="mt-1">© {year} Liderzy Jutra. {t.footer.rights}</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Shared Web3Forms submit handler for all data-w3 forms -->
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-w3]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('.form-status');
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const show = (msg: string, ok?: boolean) => {
+        if (!status) return;
+        status.textContent = msg;
+        status.classList.remove('hidden', 'text-red-500', 'text-accent-strong');
+        if (ok === true) status.classList.add('text-accent-strong');
+        if (ok === false) status.classList.add('text-red-500');
+      };
+
+      show(form.dataset.msgSending ?? '…');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: new FormData(form),
+        });
+        const data = await res.json();
+        if (data.success) {
+          show(form.dataset.msgSuccess ?? 'OK', true);
+          form.reset();
+        } else {
+          show(form.dataset.msgError ?? 'Error', false);
+        }
+      } catch {
+        show(form.dataset.msgError ?? 'Error', false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+</script>

@@ -1,0 +1,20 @@
+---
+// Chameleon-and-star mark on its own (no wordmark). The artwork is a single
+// ink colour, so it ships as an alpha mask and is painted with --accent —
+// that is what lets the palette picker recolour the chameleon. Its interior
+// line work is cut out of the mask, so it shows the page through.
+import mask from '../assets/logo-mark.webp';
+
+interface Props {
+  class?: string;
+  label?: string;
+}
+const { class: className = 'h-10 w-auto', label } = Astro.props;
+---
+
+<span
+  class:list={['logo-mark', className]}
+  style={`--logo-mask: url(${mask.src})`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}></span>

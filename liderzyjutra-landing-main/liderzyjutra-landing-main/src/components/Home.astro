@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from './Hero.astro';
+import Audience from './Audience.astro';
+import TeamMap from './TeamMap.astro';
+import Workshops from './Workshops.astro';
+import Students from './Students.astro';
+import Parents from './Parents.astro';
+import Contact from './Contact.astro';
+import { getDict, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = getDict(lang);
+---
+
+<Layout lang={lang}>
+  <Hero lang={lang} t={t} />
+  <Audience lang={lang} t={t} />
+  <TeamMap lang={lang} t={t} />
+  <Workshops lang={lang} t={t} />
+  <Students lang={lang} t={t} />
+  <Parents lang={lang} t={t} />
+  <Contact lang={lang} t={t} />
+</Layout>

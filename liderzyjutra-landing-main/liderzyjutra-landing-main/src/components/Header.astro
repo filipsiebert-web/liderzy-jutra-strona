@@ -1,0 +1,347 @@
+---
+import LogoMark from './LogoMark.astro';
+import Icon from './Icon.astro';
+import { langFlags, langNames, langPrefix, type Dict, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { lang, t } = Astro.props;
+const prefix = langPrefix(lang);
+
+// current path without the language prefix, for language switch links
+let basePath = Astro.url.pathname.replace(/^\/(en|ua)(?=\/|$)/, '');
+if (basePath === '') basePath = '/';
+
+const navItems = [
+  { href: `${prefix}/#szkola`, label: t.nav.school },
+  { href: `${prefix}/#uczen`, label: t.nav.student },
+  { href: `${prefix}/#rodzice`, label: t.nav.parents },
+  { href: `${prefix}/#kontakt`, label: t.nav.contact },
+];
+
+const palette = [
+  { accent: '#10b981', strong: '#059669', name: 'Emerald' },
+  { accent: '#06b6d4', strong: '#0891b2', name: 'Cyan' },
+  { accent: '#8b5cf6', strong: '#7c3aed', name: 'Violet' },
+  { accent: '#f59e0b', strong: '#d97706', name: 'Amber' },
+  { accent: '#ec4899', strong: '#db2777', name: 'Pink' },
+];
+
+const langs: Lang[] = ['pl', 'en', 'ua'];
+---
+
+<header
+  class="fixed inset-x-0 top-0 z-50 border-b border-line bg-page/80 backdrop-blur-md"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+    <!-- Logo + accent palette -->
+    <a href={`${prefix}/`} class="flex items-center gap-2">
+      <LogoMark class="h-10 w-auto" />
+      <span class="text-lg font-bold tracking-tight">Liderzy Jutra</span>
+    </a>
+
+    <!-- Accent picker: one swatch, opens on hover (desktop) or tap (touch) -->
+    <div class="hover-picker accent-picker relative ml-1">
+      <button
+        id="accent-trigger"
+        type="button"
+        class="hover-picker-trigger flex h-8 items-center gap-1 rounded-full border border-line px-1.5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        aria-label={t.nav.accentPicker}
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="accent-pop"
+      >
+        <span
+          class="h-4 w-4 rounded-full border border-black/10 bg-accent dark:border-white/20"
+          aria-hidden="true"></span>
+        <svg
+          class="hover-picker-chevron h-3 w-3 text-ink-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+
+      <div class="hover-picker-pop absolute left-0 top-full pt-2" id="accent-pop">
+        <div
+          class="flex items-center gap-2 rounded-full border border-line bg-card px-2.5 py-2 shadow-lg"
+          role="group"
+          aria-label={t.nav.accentPicker}
+        >
+          {
+            palette.map((c) => (
+              <button
+                type="button"
+                class="accent-dot h-5 w-5 rounded-full border border-black/10 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-white/20"
+                style={`background:${c.accent}`}
+                data-accent={c.accent}
+                data-accent-strong={c.strong}
+                aria-label={`${t.nav.accentPicker}: ${c.name}`}
+                aria-pressed="false"
+              />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop nav -->
+    <nav class="ml-auto hidden items-center gap-5 lg:flex" aria-label="Main">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-ink-muted transition-colors hover:text-accent-ink"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 lg:ml-4">
+      <!-- Theme toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        class="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors hover:border-accent hover:text-accent-ink"
+        aria-label={t.nav.themeToggle}
+      >
+        <Icon name="sun" class="h-[1.05rem] w-[1.05rem] dark:hidden" />
+        <Icon name="moon" class="hidden h-[1.05rem] w-[1.05rem] dark:block" />
+      </button>
+
+      <!-- Language switcher: current flag, opens on hover (desktop) or tap (touch) -->
+      <div class="hover-picker lang-picker relative">
+        <button
+          id="lang-trigger"
+          type="button"
+          class="hover-picker-trigger flex h-8 items-center gap-1 rounded-full border border-line px-1.5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={t.nav.langPicker}
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="lang-pop"
+        >
+          <span class="text-base leading-none" aria-hidden="true">{langFlags[lang]}</span>
+          <svg
+            class="hover-picker-chevron h-3 w-3 text-ink-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </button>
+
+        <div class="hover-picker-pop absolute right-0 top-full pt-2" id="lang-pop">
+          <div
+            class="flex items-center gap-1 rounded-full border border-line bg-card px-1.5 py-1.5 shadow-lg"
+            role="group"
+            aria-label={t.nav.langPicker}
+          >
+            {
+              langs.map((l) => (
+                <a
+                  href={`${langPrefix(l)}${basePath}`}
+                  class:list={[
+                    'rounded-full px-1.5 py-0.5 text-base leading-none transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                    l === lang ? 'bg-accent-soft' : 'opacity-60 hover:opacity-100',
+                  ]}
+                  aria-label={langNames[l]}
+                  aria-current={l === lang ? 'page' : undefined}
+                  title={langNames[l]}
+                >
+                  {langFlags[l]}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button
+        id="menu-toggle"
+        type="button"
+        class="flex h-9 w-9 items-center justify-center rounded-full border border-line lg:hidden"
+        aria-label={t.nav.menuToggle}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <nav
+    id="mobile-menu"
+    class="hidden border-t border-line bg-page px-4 py-3 lg:hidden"
+    aria-label="Mobile"
+  >
+    <div class="flex flex-col gap-1">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="rounded-lg px-3 py-2 text-sm font-medium text-ink-muted hover:bg-accent-soft hover:text-ink"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<style>
+  /* Popover is closed by default; `.pt-2` on the wrapper bridges the gap
+     so moving the pointer from the trigger to the contents keeps it open. */
+  .hover-picker-pop {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0.18s;
+  }
+  .hover-picker.open .hover-picker-pop,
+  .hover-picker:focus-within .hover-picker-pop {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (hover: hover) {
+    .hover-picker:hover .hover-picker-pop {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hover-picker-chevron {
+    transition: transform 0.18s ease;
+  }
+  .hover-picker.open .hover-picker-chevron,
+  .hover-picker:focus-within .hover-picker-chevron {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) {
+    .hover-picker:hover .hover-picker-chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* Currently active color */
+  .accent-dot[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--bg-card),
+      0 0 0 4px var(--fg-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hover-picker-pop,
+    .hover-picker-chevron {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Theme toggle
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.classList.toggle('dark');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+
+  // Hover popovers (accent + language): CSS handles :hover on pointer devices,
+  // this adds tap-to-open for touch and click-outside/Escape to close.
+  const pickers = document.querySelectorAll<HTMLElement>('.hover-picker');
+
+  const setOpen = (picker: HTMLElement, open: boolean) => {
+    picker.classList.toggle('open', open);
+    picker.querySelector('.hover-picker-trigger')?.setAttribute('aria-expanded', String(open));
+  };
+
+  const closeAll = () => pickers.forEach((p) => setOpen(p, false));
+
+  pickers.forEach((picker) => {
+    picker.querySelector('.hover-picker-trigger')?.addEventListener('click', () => {
+      const open = !picker.classList.contains('open');
+      closeAll();
+      setOpen(picker, open);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    pickers.forEach((p) => {
+      if (!p.contains(e.target as Node)) setOpen(p, false);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAll();
+      (document.activeElement as HTMLElement | null)?.blur();
+    }
+  });
+
+  // Accent palette (chameleon color)
+  const accentPicker = document.querySelector<HTMLElement>('.accent-picker');
+  const dots = document.querySelectorAll<HTMLButtonElement>('.accent-dot');
+
+  const markActive = () => {
+    const current = getComputedStyle(document.documentElement)
+      .getPropertyValue('--accent')
+      .trim()
+      .toLowerCase();
+    dots.forEach((d) =>
+      d.setAttribute('aria-pressed', String(d.dataset.accent!.toLowerCase() === current)),
+    );
+  };
+
+  markActive();
+
+  dots.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const accent = btn.dataset.accent!;
+      const strong = btn.dataset.accentStrong!;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', accent);
+      root.style.setProperty('--accent-strong', strong);
+      localStorage.setItem('accent', JSON.stringify({ accent, strong }));
+      markActive();
+      if (accentPicker) setOpen(accentPicker, false);
+      btn.blur();
+    });
+  });
+
+  // Mobile menu
+  const menuBtn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  menuBtn?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('hidden') === false;
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  menu?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    }),
+  );
+</script>

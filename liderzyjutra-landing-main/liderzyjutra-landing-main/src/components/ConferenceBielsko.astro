@@ -1,0 +1,96 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+import { getDict, langPrefix, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = getDict(lang);
+const c = t.conference.bielsko;
+const prefix = langPrefix(lang);
+
+// Speakers to be confirmed — placeholder cards for now
+const speakerSlots = [1, 2, 3];
+---
+
+<Layout
+  lang={lang}
+  title={`${c.title} — ${c.subtitle}`}
+  description={`${c.subtitle}. ${t.meta.description}`}
+>
+  <section class="mx-auto max-w-4xl px-4 py-16">
+    <a
+      href={`${prefix}/#szkola`}
+      class="text-sm font-medium text-ink-muted transition-colors hover:text-accent-ink"
+    >
+      ← {t.conference.backHome}
+    </a>
+
+    <div class="mt-6 text-center">
+      <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{c.title}</h1>
+      <p
+        class="mt-4 flex items-center justify-center gap-2 text-lg font-medium text-accent-ink"
+      >
+        <Icon name="pin" class="h-5 w-5 shrink-0" />
+        <span>{c.subtitle}</span>
+      </p>
+    </div>
+
+    <!-- Agenda -->
+    <h2 class="mt-16 text-2xl font-bold">{t.conference.agendaTitle}</h2>
+    <ol class="mt-6 space-y-0">
+      {
+        c.agenda.map((slot, i) => (
+          <li class="relative flex gap-5 pb-8 last:pb-0">
+            {i < c.agenda.length - 1 && (
+              <span class="absolute top-8 left-[2.35rem] h-full w-px bg-line" aria-hidden="true" />
+            )}
+            <span class="z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-ink">
+              {slot.time}
+            </span>
+            <p class="self-center font-medium">{slot.item}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <!-- Speakers: not announced yet, so the slots read as reserved, not as content -->
+    <h2 class="mt-16 text-2xl font-bold tracking-tight">{t.conference.speakersTitle}</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      {
+        speakerSlots.map(() => (
+          <div class="slot flex flex-col items-center px-5 py-8 text-center">
+            <span class="slot-mark">
+              <Icon name="mic" class="h-6 w-6" />
+            </span>
+            <p class="mt-4 text-sm leading-relaxed text-ink-muted text-balance">
+              {t.conference.speakerTba}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* An open slot, drawn as one: dashed edge, no ground, nothing pretending to be filled. */
+  .slot {
+    border-radius: 1rem;
+    border: 1.5px dashed var(--border);
+    background: color-mix(in srgb, var(--fg-muted) 3%, transparent);
+  }
+
+  .slot-mark {
+    display: inline-flex;
+    height: 3.25rem;
+    width: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1.5px dashed var(--border);
+    color: var(--fg-muted);
+  }
+</style>

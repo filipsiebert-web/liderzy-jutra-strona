@@ -1,0 +1,152 @@
+---
+import { LINKS } from '../config';
+import { POLAND_REGIONS } from '../data/poland-regions';
+import type { Dict, Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { t } = Astro.props;
+
+// City positions: real lat/lon Mercator-projected onto the map's
+// viewBox "0 0 1000 947" (Poland's bounding box), then nudged by (+16, -14)
+// to line up with the simplified outline. Every dot lands inside its
+// own voivodeship. See POLAND_REGIONS.
+const cities = [
+  { id: 'trojmiasto', x: 467.3, y: 69.5, ...t.map.cities.trojmiasto },
+  { id: 'warszawa', x: 703.4, y: 424.4, ...t.map.cities.warszawa },
+  { id: 'lodz', x: 548.1, y: 500.7, ...t.map.cities.lodz },
+  { id: 'krakow', x: 596.9, y: 769.4, ...t.map.cities.krakow },
+  { id: 'bielsko', x: 508.4, y: 807.0, ...t.map.cities.bielsko },
+  { id: 'poznan', x: 295.6, y: 395.5, ...t.map.cities.poznan },
+  { id: 'wroclaw', x: 306.9, y: 605.1, ...t.map.cities.wroclaw },
+];
+---
+
+<section id="misja" class="mx-auto max-w-6xl px-4 py-20">
+  <div class="mx-auto max-w-3xl text-center">
+    <h2 class="section-title">{t.mission.title}</h2>
+    <p class="mt-4 text-lg text-ink-muted">{t.mission.text}</p>
+  </div>
+
+  <div class="mt-16 grid items-center gap-10 lg:grid-cols-2">
+    <!-- Poland by voivodeship -->
+    <svg
+      viewBox="-10 -10 1020 967"
+      class="team-map mx-auto w-full max-w-md"
+      role="img"
+      aria-label={t.map.title}
+    >
+      <g class="regions" stroke-linejoin="round" stroke-linecap="round">
+        {POLAND_REGIONS.map((r) => <path d={r.d} id={r.id} />)}
+      </g>
+      {
+        cities.map((c) => (
+          <g class="map-dot" data-city={c.id}>
+            {c.leaders ? (
+              <>
+                <circle cx={c.x} cy={c.y} r="36" fill="var(--accent-glow)">
+                  <animate
+                    attributeName="r"
+                    values="27;46;27"
+                    dur="2.4s"
+                    repeatCount="indefinite"
+                  />
+                </circle>
+                <circle cx={c.x} cy={c.y} r="20" fill="var(--accent-strong)" />
+                <circle cx={c.x} cy={c.y} r="20" fill="none" stroke="#fff" stroke-width="5" />
+              </>
+            ) : (
+              <circle
+                cx={c.x}
+                cy={c.y}
+                r="18"
+                fill="var(--bg-card)"
+                stroke="var(--fg-muted)"
+                stroke-width="7"
+                stroke-dasharray="13 9"
+              />
+            )}
+            <title>{`${c.name}: ${c.leaders || t.map.recruiting}`}</title>
+          </g>
+        ))
+      }
+    </svg>
+
+    <!-- City list -->
+    <div>
+      <h3 class="text-2xl font-bold">{t.map.title}</h3>
+      <p class="mt-1 text-ink-muted">{t.map.subtitle}</p>
+      <!-- Roster entries. A city that is still recruiting is drawn as open,
+           using the same dashed language as an unscheduled conference. -->
+      <ul class="mt-6 grid gap-2.5 sm:grid-cols-2">
+        {
+          cities.map((c) => (
+            <li
+              class:list={['city-item panel-flat flex items-center gap-3 px-4 py-3', !c.leaders && 'city-open']}
+              data-city={c.id}
+            >
+              <span class="city-dot" aria-hidden="true" />
+              <div class="min-w-0">
+                <p class="text-[0.9375rem] leading-tight font-bold">{c.name}</p>
+                <p class="mt-0.5 truncate text-sm text-ink-muted">{c.leaders || t.map.recruiting}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={`mailto:${LINKS.email}`} class="btn btn-primary mt-8">{t.map.cta}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .city-item {
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .city-item:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg-card));
+  }
+
+  .city-dot {
+    height: 0.625rem;
+    width: 0.625rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .city-open {
+    background: transparent;
+    border-style: dashed;
+  }
+  .city-open .city-dot {
+    background: transparent;
+    border: 1.5px dashed var(--fg-muted);
+  }
+
+  .regions path {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 3;
+    transition:
+      fill 0.3s ease,
+      stroke 0.3s ease;
+  }
+  .map-dot.active circle {
+    filter: drop-shadow(0 0 24px var(--accent));
+  }
+</style>
+
+<script>
+  // Hovering a city card highlights its dot on the map
+  document.querySelectorAll<HTMLElement>('.city-item').forEach((item) => {
+    const dot = document.querySelector(`.map-dot[data-city="${item.dataset.city}"]`);
+    item.addEventListener('mouseenter', () => dot?.classList.add('active'));
+    item.addEventListener('mouseleave', () => dot?.classList.remove('active'));
+  });
+</script>

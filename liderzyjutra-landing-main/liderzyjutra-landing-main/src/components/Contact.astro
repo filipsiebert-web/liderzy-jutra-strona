@@ -1,0 +1,151 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icon-names';
+import { LINKS, WEB3FORMS_ACCESS_KEY } from '../config';
+import type { Dict, Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  t: Dict;
+}
+const { t } = Astro.props;
+
+const socials: { name: string; href: string; icon: IconName; brand: string }[] = [
+  { name: 'YouTube', href: LINKS.youtube, icon: 'youtube', brand: '#ff0000' },
+  { name: 'Facebook', href: LINKS.facebook, icon: 'facebook', brand: '#0866ff' },
+  { name: 'LinkedIn', href: LINKS.linkedin, icon: 'linkedin', brand: '#0a66c2' },
+];
+
+const direct: { icon: IconName; label: string; href: string }[] = [
+  { icon: 'mail', label: LINKS.email, href: `mailto:${LINKS.email}` },
+  { icon: 'phone', label: LINKS.phone, href: `tel:${LINKS.phone.replace(/\s/g, '')}` },
+];
+---
+
+<section id="kontakt" class="mx-auto max-w-6xl px-4 py-24">
+  <h2 class="section-title text-center">{t.contact.title}</h2>
+
+  <div class="mt-14 grid gap-4 lg:grid-cols-5 lg:gap-8">
+    <!-- Contact form -->
+    <form
+      class="panel grid gap-4 p-7 sm:p-8 lg:col-span-3"
+      data-w3
+      data-msg-sending={t.form.sending}
+      data-msg-success={t.form.success}
+      data-msg-error={t.form.error}
+    >
+      <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+      <input type="hidden" name="subject" value="Wiadomość ze strony — Liderzy Jutra" />
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" />
+      <div>
+        <label class="label" for="c-name">{t.contact.name}</label>
+        <input class="input" id="c-name" name="Imię i nazwisko" required />
+      </div>
+      <div>
+        <label class="label" for="c-email">{t.contact.email}</label>
+        <input class="input" id="c-email" type="email" name="E-mail" required />
+      </div>
+      <div>
+        <label class="label" for="c-message">{t.contact.message}</label>
+        <textarea class="input min-h-32" id="c-message" name="Wiadomość" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">{t.contact.submit}</button>
+      <p class="form-status hidden text-center text-sm font-medium" role="status"></p>
+    </form>
+
+    <!-- Direct contact: rows, not a card — the form is the only surface here -->
+    <div class="flex flex-col gap-9 lg:col-span-2 lg:pt-1">
+      <div>
+        <h3 class="text-lg font-bold tracking-tight">{t.contact.directTitle}</h3>
+        <ul class="mt-4 flex flex-col">
+          {
+            direct.map((d) => (
+              <li class="border-t border-line first:border-t-0">
+                <a href={d.href} class="direct group flex items-center gap-3.5 py-3.5">
+                  <span class="direct-tile">
+                    <Icon name={d.icon} class="h-[1.125rem] w-[1.125rem]" />
+                  </span>
+                  <span class="text-[0.95rem] font-medium">{d.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold tracking-tight">{t.contact.socialTitle}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2.5">
+          {
+            socials.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener"
+                  class="social"
+                  style={`--brand:${s.brand}`}
+                >
+                  <Icon name={s.icon} class="h-[1.125rem] w-[1.125rem]" />
+                  <span>{s.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .direct-tile {
+    display: inline-flex;
+    height: 2.375rem;
+    width: 2.375rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .direct:hover .direct-tile {
+    background: var(--accent);
+    color: #fff;
+  }
+  .direct:hover {
+    color: var(--accent-ink);
+  }
+
+  /* Social links wear their own brand on hover, and the page's the rest of the time. */
+  .social {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .social:hover {
+    color: var(--brand);
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+    background: color-mix(in srgb, var(--brand) 8%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .direct-tile,
+    .social {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
